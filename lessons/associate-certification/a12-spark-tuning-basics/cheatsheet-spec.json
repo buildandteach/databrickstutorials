@@ -1,0 +1,59 @@
+{
+ "kind": "lesson",
+ "title": "A12 Spark tuning basics cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A12 \u00b7 SECTION 3 (22%) \u00b7 SPARK TUNING QUICK REFERENCE",
+ "pages": [
+  {
+   "title": "A12 \u00b7 Spark tuning basics",
+   "lede": [
+    "Objective (S3): understand the basic tuning parameters and re-measure the performance.",
+    "silver.orders_big (5,000,000 orders) joins silver.customers_big (100,000 customers, TX/CO/OK/NM); orders and sales by state."
+   ],
+   "blocks": [
+    {
+     "heading": "1. The four settings (Apache Spark defaults)",
+     "code": "spark.sql.shuffle.partitions          200 (serverless: auto)  DataFrame/SQL shuffles  serverless: YES\nspark.default.parallelism             total executor cores    RDD operations only     serverless: no\nspark.executor.memory / driver.memory 1g each                 set at compute start    serverless: no\nspark.sql.autoBroadcastJoinThreshold  10485760 (10 MB)        -1 = broadcast off      serverless: no",
+     "note": "No = classic compute only (paid). On Databricks, Adaptive Query Execution (AQE) also broadcasts at runtime (spark.databricks.adaptive.autoBroadcastJoinThreshold, 30 MB)."
+    },
+    {
+     "heading": "2. Change one setting, then re-measure",
+     "code": "1 Baseline: median of several runs, join type, shuffle, spill\n2 One suspect, from the evidence    3 Change ONE setting\n4 Re-run: same query, data, compute, number of runs\n5 Keep only if faster AND results identical    6 Write it down",
+     "note": "Evidence: Spark UI on classic compute, query profile on serverless (no Spark UI). Memory trick: One knob at a time. Then measure again."
+    },
+    {
+     "heading": "3. Observed: local Apache Spark 4.0.1, 4 cores (not Databricks)",
+     "code": "run  one change              join               median\n1    threshold -1             SortMergeJoin      1.46 s\n2    threshold 10485760       BroadcastHashJoin  0.67 s   (about 2.2x)\n3    shuffle partitions 8     BroadcastHashJoin  0.55 s   (about 1.2x more)\nhint threshold -1 + F.broadcast(c)  BroadcastHashJoin  0.67 s",
+     "note": "Same 4 rows every run: 1,250,000 orders per state. 8 partitions fit 4 local cores, not your cluster: measure your own."
+    }
+   ],
+   "disclaimer": [
+    "Notebook + PDF: github.com/buildandteach/databrickstutorials (a12-spark-tuning-basics) \u00b7 Previous: A11 data quality checks (a11-data-quality-checks)"
+   ]
+  },
+  {
+   "title": "Free Edition, skew, practice",
+   "blocks": [
+    {
+     "heading": "4. Timer and broadcast hint (work on serverless)",
+     "code": "def time_it(build, runs=5):\n    build().collect()                      # untimed warm-up\n    times = []\n    for _ in range(runs):\n        t0 = time.time(); build().collect(); times.append(time.time() - t0)\n    return round(statistics.median(times), 2)\no.join(F.broadcast(c), \"customer_id\")      # SQL: SELECT /*+ BROADCAST(c) */ ...\nspark.conf.set(\"spark.sql.shuffle.partitions\", \"8\")   # allowed on serverless",
+     "note": "A hint is part of the query, not a config, and Spark prioritizes it even above the threshold. Memory: set when the compute starts, not with spark.conf.set."
+    },
+    {
+     "heading": "5. More executors do not fix skew",
+     "text": "One heavy customer = one huge shuffle partition = one task. More workers only add idle slots. AQE skew join handling (on by default in Databricks) splits a skewed partition in a sort merge or shuffle hash join when it is over 5x the median partition AND over 256 MB (defaults). Or broadcast the small side: no shuffle, no skew. Too many shuffle partitions = tiny tasks; too few = huge tasks that can spill."
+    },
+    {
+     "heading": "Exam-style question",
+     "text": "199 of 200 join tasks finish in under a minute, one runs 40 minutes, most orders belong to one customer, the engineer doubles the workers. Most likely result: B, little changes, because the oversized partition is still one task. Partitions do not have to match executors, and adding workers does not change spark.sql.shuffle.partitions."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 Threshold -1: automatic broadcast joins are off, the plan shows SortMergeJoin, both sides shuffled (observed 1.46 s). Q2 Free Edition: only spark.sql.shuffle.partitions of the four; get a broadcast with F.broadcast(c) or /*+ BROADCAST(c) */. Q3 Use 8 shuffle partitions everywhere? No: 8 fit 4 local cores and a 4-row result; measure on your own data and compute, and check the results match."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 3. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Timings from a local Apache Spark 4.0.1 run with open-source Delta Lake, not Databricks; serverless limits and AQE defaults are from the Databricks docs. Threshold, default parallelism and memory need classic (paid) compute."
+   ]
+  }
+ ]
+}
