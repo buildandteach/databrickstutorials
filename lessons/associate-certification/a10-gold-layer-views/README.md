@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Understand the difference between, and how to build, Gold layer objects such as materialized views, views, streaming tables, and tables for business intelligence (BI) and analytics teams in Unity Catalog.
 
-Video: coming soon.
+Video: [youtu.be/SfraZYqXsy4](https://youtu.be/SfraZYqXsy4)
 
 Previous lessons: [A02 Ingestion patterns](../a02-ingestion-patterns/), [A03 COPY INTO](../a03-copy-into/), [A04 Auto Loader schema evolution](../a04-autoloader-schema-evolution/), [A05 JSON and explode](../a05-json-explode/), [A06 Ingestion methods](../a06-ingestion-methods/), [A07 Bronze to silver cleaning](../a07-bronze-to-silver/), [A08 Joins and unions](../a08-joins-unions/), [A09 Deduplication and aggregates](../a09-dedup-aggregates/).
 

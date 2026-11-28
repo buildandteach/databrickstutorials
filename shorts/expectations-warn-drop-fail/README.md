@@ -1,6 +1,6 @@
 # Pipeline Expectations: Warn, Drop or Fail? A Warn-Only Check Still Writes Bad Rows
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/CPzuIseNHF0](https://youtube.com/shorts/CPzuIseNHF0)
 
 Companion to [Lesson A11, Data Quality Checks](../../lessons/associate-certification/a11-data-quality-checks/) in the Databricks Data Engineer Associate Series. Exam guide Section 3, Data Transformation and Modeling.
 

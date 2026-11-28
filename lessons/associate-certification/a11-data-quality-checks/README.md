@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Apply data quality checks and validation rules to ensure reliable Silver and Gold datasets.
 
-Video: coming soon.
+Video: [youtu.be/elC06n1aVz0](https://youtu.be/elC06n1aVz0)
 
 Previous lessons: [A07 Bronze to silver cleaning](../a07-bronze-to-silver/), [A08 Joins and unions](../a08-joins-unions/), [A09 Deduplication and aggregates](../a09-dedup-aggregates/), [A10 Gold layer views](../a10-gold-layer-views/).
 
