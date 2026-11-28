@@ -1,6 +1,6 @@
 # Streaming Table vs Materialized View: Late Updates Need a Materialized View
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/4IzxZmbNL_s](https://youtube.com/shorts/4IzxZmbNL_s)
 
 Companion to [Lesson A10, Gold Layer: Views, Materialized Views and Streaming Tables](../../lessons/associate-certification/a10-gold-layer-views/) in the Databricks Data Engineer Associate Series. Exam guide Section 3, Data Transformation and Modeling.
 
