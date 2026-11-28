@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "broadcast threshold: re-measure",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  SPARK TUNING BASICS",
+ "title": "Spark tuning: restore the broadcast threshold, then re-measure",
+ "definition": "spark.sql.autoBroadcastJoinThreshold is the largest table size, in bytes, that Spark copies to every worker in a join instead of shuffling both sides. The Apache Spark default is 10485760 (10 MB). A value of -1 turns automatic broadcast joins off, so a join with a small table becomes a sort merge join that shuffles both tables.",
+ "points": [
+  "A12 exam-style question: 5,000,000 orders join a small customers table, the plan shows SortMergeJoin, and the threshold is -1. Answer: C, set the threshold back above the small table's size, then run the same query again.",
+  "Re-measure: local run (Apache Spark 4.0.1, not Databricks), median of 5. Threshold -1: SortMergeJoin 1.46 s. Threshold 10 MB: BroadcastHashJoin 0.67 s. Same 4 rows, about 2x faster. Change one setting at a time.",
+  "More executors do not fix skew. One huge partition is still one task, and extra executors just wait. Adaptive Query Execution (AQE) skew join handling splits a skewed partition into smaller tasks.",
+  "Free Edition (serverless): spark.sql.shuffle.partitions can be set and a broadcast hint works. The threshold, spark.default.parallelism and executor or driver memory are classic compute (paid) settings."
+ ],
+ "example_note": "A12 example (time_it and orders_by_state are defined in the A12 lesson). Timings from a local Apache Spark 4.0.1 run (local mode, 4 cores), not Databricks. Your numbers will differ: measure your own.",
+ "code": "spark.conf.set(\"spark.sql.autoBroadcastJoinThreshold\", \"-1\")\nprint(\"baseline\", time_it(orders_by_state))    # SortMergeJoin\n\nspark.conf.set(\"spark.sql.autoBroadcastJoinThreshold\", \"10485760\")\nprint(\"broadcast\", time_it(orders_by_state))   # BroadcastHashJoin\n\n# serverless: hint the small side instead\norders.join(F.broadcast(customers), \"customer_id\")",
+ "misconception": "Adding executors does not split a skewed partition, and a setting you never re-measured is only a guess.",
+ "memory_trick": "One knob at a time. Then measure again.",
+ "remember": "-1 turns broadcast off. Restore the threshold, or use a broadcast hint. Change one setting, then time the same query again.",
+ "free_note": "Exam guide Section 3, Data Transformation and Modeling (22 percent): understand the basic tuning parameters and re-measure the performance. Full lesson: lessons/associate-certification/a12-spark-tuning-basics."
+}
