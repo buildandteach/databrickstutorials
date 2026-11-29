@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Understand the basic tuning parameters (`spark.sql.shuffle.partitions`, `spark.default.parallelism`, `spark.executor.memory` and `spark.driver.memory`, `spark.sql.autoBroadcastJoinThreshold`) and re-measure the performance.
 
-Video: coming soon.
+Video: [youtu.be/lCCwwExn9Gk](https://youtu.be/lCCwwExn9Gk)
 
 Previous lessons: [A08 Joins and unions](../a08-joins-unions/), [A09 Deduplication and aggregates](../a09-dedup-aggregates/), [A10 Gold layer views](../a10-gold-layer-views/), [A11 Data quality checks](../a11-data-quality-checks/).
 
