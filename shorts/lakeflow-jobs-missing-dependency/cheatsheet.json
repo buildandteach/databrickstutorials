@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "lakeflow jobs: missing dependency",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  LAKEFLOW JOBS TASKS AND DEPENDENCIES",
+ "title": "Lakeflow Jobs: gold ran before silver? Add the dependency",
+ "definition": "In Lakeflow Jobs, each task's Depends on list (depends_on in the Jobs API) draws a line in the job's task graph. A task waits only for the tasks it depends on. Databricks runs upstream tasks first and runs as many tasks in parallel as it can, so tasks with no dependency between them can run at the same time.",
+ "points": [
+  "A13 exam-style question: silver_orders and gold_daily_sales both depend only on ingest_orders. Runs are green, but gold misses last night's orders. Answer: C, make gold_daily_sales depend on silver_orders.",
+  "Why: after ingest, silver and gold can start together, so gold can read silver.orders before silver updates it. Retries don't help (nothing failed) and a bigger warehouse doesn't help (order, not speed).",
+  "Checklist: task type (Notebook, SQL, Dashboard, Pipeline), dependency (reads silver? depends on silver), compute (SQL and Dashboard tasks need a serverless or pro SQL warehouse), task count (how many run at once).",
+  "Free Edition: a maximum of 5 concurrent job tasks per account (Databricks docs). Not 5 tasks per job. A straight chain runs one task at a time. Default Run if is All succeeded."
+ ],
+ "example_note": "A13 nightly orders job (Jobs API JSON, gold task only). Run if defaults to All succeeded, so gold runs only after silver succeeds.",
+ "code": "{\"task_key\": \"gold_daily_sales\",\n \"depends_on\": [{\"task_key\": \"silver_orders\"}],\n \"sql_task\": {\"file\": {\"path\": \"/Workspace/Shared/a13/03_gold_daily_sales.sql\"},\n              \"warehouse_id\": \"WAREHOUSE_ID\"}}\n\n# fixed graph:\n# ingest_orders -> silver_orders -> gold_daily_sales -> refresh_sales_dashboard",
+ "misconception": "A green run does not prove the order was right. Without a dependency on silver, gold can finish first and total yesterday's silver data.",
+ "memory_trick": "No line, no wait. If there is no dependency line into a task, it does not wait.",
+ "remember": "If gold reads silver, gold depends on silver. Depends on sets the order. Run if sets the condition.",
+ "free_note": "Exam guide Section 4, Working with Lakeflow Jobs (16 percent): configure notebook, SQL query, dashboard, and pipeline tasks and their dependencies in the task graph. Full lesson: lessons/associate-certification/a13-lakeflow-jobs-tasks-dependencies."
+}
