@@ -1,6 +1,6 @@
 # Broadcast Join Threshold: Restore It, Then Re-measure (Spark Tuning Basics)
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/_7kz7iXkSvA](https://youtube.com/shorts/_7kz7iXkSvA)
 
 Companion to [Lesson A12, Spark Tuning Basics](../../lessons/associate-certification/a12-spark-tuning-basics/) in the Databricks Data Engineer Associate Series. Exam guide Section 3, Data Transformation and Modeling.
 
