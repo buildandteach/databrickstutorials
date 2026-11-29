@@ -1,0 +1,18 @@
+{
+  "name": "nightly_orders",
+  "tasks": [
+    {"task_key": "ingest_orders",
+     "notebook_task": {"notebook_path": "/Workspace/Shared/a13/01_ingest_orders"}},
+    {"task_key": "silver_orders",
+     "depends_on": [{"task_key": "ingest_orders"}],
+     "sql_task": {"file": {"path": "/Workspace/Shared/a13/02_silver_orders.sql", "source": "WORKSPACE"},
+                  "warehouse_id": "WAREHOUSE_ID"}},
+    {"task_key": "gold_daily_sales",
+     "depends_on": [{"task_key": "silver_orders"}],
+     "sql_task": {"file": {"path": "/Workspace/Shared/a13/03_gold_daily_sales.sql", "source": "WORKSPACE"},
+                  "warehouse_id": "WAREHOUSE_ID"}},
+    {"task_key": "refresh_sales_dashboard",
+     "depends_on": [{"task_key": "gold_daily_sales"}],
+     "dashboard_task": {"dashboard_id": "DASHBOARD_ID", "warehouse_id": "WAREHOUSE_ID"}}
+  ]
+}
