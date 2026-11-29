@@ -1,0 +1,64 @@
+{
+ "kind": "lesson",
+ "title": "A13 Lakeflow Jobs tasks and dependencies cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A13 \u00b7 SECTION 4 (16%) \u00b7 LAKEFLOW JOBS QUICK REFERENCE",
+ "pages": [
+  {
+   "title": "A13 \u00b7 Lakeflow Jobs: tasks and dependencies",
+   "lede": [
+    "Objective (S4): configure common tasks (notebook, SQL query, dashboard, pipeline) and their dependencies in the job's directed acyclic graph (DAG).",
+    "Nightly orders job: ingest_orders -> silver_orders -> gold_daily_sales -> refresh_sales_dashboard."
+   ],
+   "blocks": [
+    {
+     "heading": "1. The four task types",
+     "code": "Notebook   runs a notebook (Python ingest)     serverless (Free Edition) or classic jobs compute (paid)\nSQL        saved query, SQL alert, .sql file   serverless or pro SQL warehouse\nDashboard  refreshes a PUBLISHED dashboard     serverless or pro SQL warehouse (none: dashboard default)\nPipeline   one update of a Lakeflow pipeline  the pipeline's own settings (it owns code + compute)",
+     "note": "Jobs order tasks (procedural); pipelines order datasets (declarative). Dashboard task: at least CAN VIEW. A job with a pipeline task is capped to one concurrent run."
+    },
+    {
+     "heading": "2. The trap and the fix: no line, no wait",
+     "code": "broken: ingest_orders --> silver_orders\n        ingest_orders --> gold_daily_sales --> refresh_sales_dashboard\nfixed:  ingest_orders --> silver_orders --> gold_daily_sales --> refresh_sales_dashboard\nJSON:   {\"task_key\": \"gold_daily_sales\", \"depends_on\": [{\"task_key\": \"silver_orders\"}], ...}",
+     "note": "Broken: silver and gold start together, gold reads silver.orders before it is rewritten: green run, stale gold. Retries (nothing failed) and a bigger warehouse (order, not speed) do not fix it. UI: Depends on: remove ingest_orders, add silver_orders, Save task."
+    },
+    {
+     "heading": "3. Run if (Depends on sets the order, Run if sets the condition)",
+     "code": "All succeeded (default)   every dependency succeeded         else Upstream failed\nAt least one succeeded    at least one succeeded             else Upstream failed\nNone failed               none failed, at least one ran      else Upstream failed\nAll done                  every dependency finished, any result  (cleanup)\nAt least one failed       any dependency failed              else Excluded (skipped)\nAll failed                every dependency failed            else Excluded (skipped)",
+     "note": "Default: a failed silver_orders stops gold and the dashboard refresh. No refresh is better than a wrong one."
+    }
+   ],
+   "disclaimer": [
+    "Notebook, job JSON, SQL files + PDF: github.com/buildandteach/databrickstutorials (a13-lakeflow-jobs-tasks-dependencies) \u00b7 Previous: A12 Spark tuning basics (a12-spark-tuning-basics)"
+   ]
+  },
+  {
+   "title": "Checklist, Free Edition, practice",
+   "blocks": [
+    {
+     "heading": "4. Before you save a job: type, dependency, compute, task count, Run if",
+     "code": "task                     type       reads             depends on\ningest_orders            Notebook   order files       (root)\nsilver_orders            SQL file   bronze.orders     ingest_orders\ngold_daily_sales         SQL file   silver.orders     silver_orders\nrefresh_sales_dashboard  Dashboard  gold.daily_sales  gold_daily_sales",
+     "note": "Rule: reads X -> depends on the task that writes X. Alert task: depends on silver and gold, Run if At least one failed. Memory trick: No line, no wait."
+    },
+    {
+     "heading": "5. check_dag() before you save (plain Python, notebook cell 7)",
+     "code": "rule = {\"gold_daily_sales\": \"silver_orders\"}\ncheck_dag(broken, must_wait=rule)  # ['gold_daily_sales does not wait for silver_orders']\ncheck_dag(fixed, must_wait=rule)   # []\ncheck_dag(wide)   # ingest + 6 loads: ['6 tasks can start together (Free Edition runs 5 at once)']",
+     "note": "Observed in a local Python run, not on Databricks. Also flags unknown dependencies and raises on a cycle."
+    },
+    {
+     "heading": "6. Free Edition",
+     "text": "Serverless jobs; one 2X-Small serverless SQL warehouse for SQL and dashboard tasks. Limit: max 5 concurrent job tasks per account (running at the same time, across all jobs), NOT 5 tasks per job (general limit: 1,000 tasks per job). Fan-out: chain some tasks, or a For each task with concurrency 5 or less (A14)."
+    },
+    {
+     "heading": "Exam-style question",
+     "text": "notify_on_failure depends on silver_orders and gold_daily_sales and must run only when at least one fails. Answer C, At least one failed (not met: Excluded). A runs only on good nights, B every night, D only when nothing failed."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 No dependency path, upstream succeeded: they can run at the same time. Q2 Free Edition: max 5 concurrent job tasks per account, not 5 tasks per job. Q3 Silver and gold in one Lakeflow pipeline: one pipeline task; the pipeline orders silver before gold."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 4. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Outputs from local Apache Spark 4.0.1 + Delta Lake and local Python runs, not Databricks; job behavior and limits from the Databricks docs (checked Nov 29, 2026). Classic jobs compute and pro SQL warehouses are paid-plan options."
+   ]
+  }
+ ]
+}
