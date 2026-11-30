@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "lakeflow jobs: retry not idempotent",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  LAKEFLOW JOBS CONTROL FLOW: RETRIES",
+ "title": "Lakeflow Jobs retries: orders loaded twice? Make the task idempotent",
+ "definition": "A retry policy re-runs a failed Lakeflow Jobs task up to a set number of times (max_retries in the Jobs API). A retry re-runs the whole task. Idempotent means running a task twice gives the same result as running it once.",
+ "points": [
+  "A14 exam-style question: ingest_orders runs INSERT INTO bronze.orders with 2 retries. It fails in a later step, succeeds on a retry, and last night's orders are in bronze twice. Answer: B, make the ingest idempotent and keep the retries.",
+  "Why: the first insert had already committed, so the retry inserted the same orders again. More retries make it worse. Removing retries loses the protection from passing failures.",
+  "Checklist: idempotent retries (safe to run twice?), a fail path (notify task, Run if At least one failed), loop grain (one For each iteration per region).",
+  "Serverless jobs (all Free Edition has) auto-optimize retries by default. For a task that must run at most once, uncheck Enable serverless auto-optimization in the Retry Policy dialog."
+ ],
+ "example_note": "A14 nightly orders job, ingest_orders task (new_orders = tonight's order files). A MERGE on order_id inserts only orders not yet in bronze.orders, so a retry adds nothing.",
+ "code": "MERGE INTO bronze.orders AS t\nUSING new_orders AS s\nON t.order_id = s.order_id\nWHEN NOT MATCHED THEN INSERT *\n-- task: \"max_retries\": 2",
+ "misconception": "A green run after a retry does not prove the data is right. A retried non-idempotent task can write the same rows twice.",
+ "memory_trick": "Safe to rerun, safe to retry. If running it twice changes the result, don't retry it yet.",
+ "remember": "A retry reruns the whole task. Make it idempotent first, then add retries.",
+ "free_note": "Exam guide Section 4, Working with Lakeflow Jobs (16 percent): implement control flows (retries and conditional tasks such as branching and looping). Full lesson: lessons/associate-certification/a14-jobs-control-flow."
+}
