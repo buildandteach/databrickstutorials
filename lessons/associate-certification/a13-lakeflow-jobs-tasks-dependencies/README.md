@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Configure common tasks (notebook, SQL query, dashboard, and pipeline tasks) and their dependencies using Lakeflow Jobs and its directed acyclic graph (DAG) task graph.
 
-Video coming soon.
+Video: [youtu.be/FGQ5pScb8XY](https://youtu.be/FGQ5pScb8XY)
 
 Previous lessons: [A10 Gold layer views](../a10-gold-layer-views/), [A11 Data quality checks](../a11-data-quality-checks/), [A12 Spark tuning basics](../a12-spark-tuning-basics/).
 

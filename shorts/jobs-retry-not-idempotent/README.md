@@ -1,6 +1,6 @@
 # Lakeflow Jobs Retries: Orders Loaded Twice? Make the Task Idempotent (Jobs Control Flow)
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/v-1Uwpj7p8M](https://youtube.com/shorts/v-1Uwpj7p8M)
 
 Companion to [Lesson A14, Jobs Control Flow: Retries, If/Else and For Each](../../lessons/associate-certification/a14-jobs-control-flow/) in the Databricks Data Engineer Associate Series. Exam guide Section 4, Working with Lakeflow Jobs.
 
