@@ -1,0 +1,64 @@
+{
+ "kind": "lesson",
+ "title": "A14 Jobs control flow: retries, If/else and For each cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A14 \u00b7 SECTION 4 (16%) \u00b7 LAKEFLOW JOBS CONTROL FLOW",
+ "pages": [
+  {
+   "title": "A14 \u00b7 Jobs control flow: retries, If/else and For each",
+   "lede": [
+    "Objective (S4): implement control flows (retries and conditional tasks such as branching and looping) using Lakeflow Jobs for pipeline orchestration.",
+    "Nightly orders job: ingest_orders (retries 2) -> has_new_orders (If/else) -> true: silver_orders -> gold_daily_sales -> land_region_files (For each TX, CO, OK) + notify_on_failure."
+   ],
+   "blocks": [
+    {
+     "heading": "1. One tool for each part of the objective",
+     "code": "Retries               retry policy on a task        re-runs a failed task\nBranching             If/else condition task        true branch or false branch\nBranching on failure  Run if conditions             runs when upstream failed\nLooping               For each task                 one nested task per input",
+     "note": "Free Edition works for this lesson: serverless jobs, max 5 concurrent job tasks per account. Nothing here needs a paid plan."
+    },
+    {
+     "heading": "2. Retries: safe to rerun, safe to retry",
+     "code": "UI: task > Retries > Add (number of retries, wait between them)\nAPI: \"max_retries\": 2, \"min_retry_interval_millis\": 60000   (0 = never, -1 = no limit)\nNOT safe:  INSERT INTO bronze.orders SELECT * FROM read_files(...)   retry = rows again\nSafe:      MERGE INTO bronze.orders AS t USING (read_files ...) AS s\n           ON t.order_id = s.order_id WHEN NOT MATCHED THEN INSERT *",
+     "note": "A retry re-runs the WHOLE task. Most job configurations: no retries by default. Serverless jobs auto-optimize retries by default; for a task that must run at most once, uncheck Enable serverless auto-optimization in the Retry Policy dialog. Interval: start of failed run to start of retry. A timeout applies to each retry."
+    },
+    {
+     "heading": "3. If/else condition task: branch in the graph, not in the notebook",
+     "code": "has_new_orders: {{tasks.ingest_orders.values.new_rows}}  >  0\n==  !=          compare as STRINGS:  \"12.0\" == \"12\"  -> false\n>  >=  <  <=    compare as NUMBERS:  12.0 >= 12      -> true\nsilver_orders \"depends_on\": [{\"task_key\": \"has_new_orders\", \"outcome\": \"true\"}]",
+     "note": "Operands: a fixed value, a job parameter or a task value (taskValues.set(), valid JSON, max 48 KiB). UI: Add task under the If/else task: Depends on defaults to (true). Fails if the task providing the value is disabled."
+    }
+   ],
+   "disclaimer": [
+    "Notebook, job JSON, task notebooks + PDF: github.com/buildandteach/databrickstutorials (a14-jobs-control-flow) \u00b7 Previous: A13 Lakeflow Jobs tasks and dependencies (a13-lakeflow-jobs-tasks-dependencies)"
+   ]
+  },
+  {
+   "title": "Run if, For each, checklist, practice",
+   "blocks": [
+    {
+     "heading": "4. Run if: the fail path",
+     "code": "notify_on_failure  depends on ingest, silver, gold, land_region_files\n                   Run if: At least one failed\ngood night   nothing failed -> Excluded (skipped)\nbad night    ingest fails after both retries -> notify runs",
+     "note": "Quiet night: the skipped branch is Excluded, which counts as success for Run if, so the alert stays quiet. Retries come first, then the fail path."
+    },
+    {
+     "heading": "5. For each: loop in the graph, not in the notebook",
+     "code": "Inputs       [\"TX\", \"CO\", \"OK\"]   (or a task value, or a job parameter)\nConcurrency  3                   (default: 1)\nnested task  land_region_file    \"base_parameters\": {\"region\": \"{{input}}\"}\nlist of objects                  {{input.table}}",
+     "note": "Hidden notebook loop = one task, one status, one retry for all regions. For each: each iteration is its own task run; nested task: any standard type, not another For each; downstream tasks depend on the For each task. Typed Inputs max 5,000 chars; task value reference up to 48 KB."
+    },
+    {
+     "heading": "6. Retry-and-branch review (before you save a job)",
+     "text": "1 Idempotent retries: same result if it runs twice? If not, fix it (MERGE on a key, COPY INTO, Auto Loader, overwrite one partition) or remove the retries. 2 Branch in the graph: an If/else condition task. 3 Fail path: one alert task, Run if At least one failed. 4 Loop grain: one iteration per region or table. 5 Concurrency: 5 or fewer at once on Free Edition. Notebook cell 11: check_control_flow() checks 1, 3 and 5. Memory trick: safe to rerun, safe to retry."
+    },
+    {
+     "heading": "Exam-style questions",
+     "text": "Opening: INSERT INTO ingest, 2 retries, every order 3 times: B, make it idempotent (MERGE on order_id), keep the retries. Later: run silver and gold only when new_rows > 0: B, an If/else task, silver on its true outcome."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 {{job.parameters.batch_size}} == 12 with 12.0: false (== compares strings). Q2 No Concurrency set: 1 iteration at a time (default 1). Q3 publish_exports depends on the For each task land_region_files, not the nested task."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 4. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Outputs from local Apache Spark 4.0.1 + Delta Lake and local Python runs, not Databricks; job behavior and limits from the Databricks docs (checked Nov 30, 2026). No paid-plan features needed."
+   ]
+  }
+ ]
+}

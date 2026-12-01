@@ -1,0 +1,14 @@
+{
+  "name": "orders_gold",
+  "trigger": {"pause_status": "UNPAUSED",
+              "table_update": {"table_names": ["workspace.silver.orders"],
+                               "condition": "ANY_UPDATED"}},
+  "tasks": [
+    {"task_key": "gold_daily_sales",
+     "sql_task": {"file": {"path": "/Workspace/Shared/a15/03_gold_daily_sales.sql", "source": "WORKSPACE"},
+                  "warehouse_id": "WAREHOUSE_ID"}},
+    {"task_key": "refresh_sales_dashboard",
+     "depends_on": [{"task_key": "gold_daily_sales"}],
+     "dashboard_task": {"dashboard_id": "DASHBOARD_ID", "warehouse_id": "WAREHOUSE_ID"}}
+  ]
+}
