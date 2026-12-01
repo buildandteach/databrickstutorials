@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "lakeflow jobs: cron before files",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  ·  LAKEFLOW JOBS: JOB TRIGGERS",
+ "title": "Job triggers: cron ran before the files landed? Use a file arrival trigger",
+ "definition": "A trigger decides when a Lakeflow Jobs run starts. Scheduled triggers are time-based (simple interval or Quartz cron). File arrival and table update triggers are data-driven: they start a run when new files land in a Unity Catalog volume or external location, or when a monitored table is updated. Continuous keeps the job always running.",
+ "points": [
+  "A15 exam-style question: orders files usually land around 1:30 AM, so the job is scheduled for 2:00 AM. Some nights the files land at 2:40 AM; the run is green but the dashboard is missing a day. Answer: B, replace the schedule with a file arrival trigger on the landing folder.",
+  "Why: a schedule is a guess about when the data is ready. When the files are late, the job does not wait. It runs, finds nothing and ends green. Moving it to 3 AM only moves the guess.",
+  "File arrival: checks for new files about every minute (best effort). Only new files count; overwriting a file with the same name does not start a run. Wait after last change (for example 60 s) turns a batch into one run.",
+  "Pick the trigger from what says the data is ready: files land = file arrival, a table is updated = table update, a fixed business time = scheduled, an always-on stream = continuous. Then gold: a table update trigger on workspace.silver.orders refreshes gold after any write, even a manual backfill."
+ ],
+ "example_note": "A15 orders_ingest job (Jobs API trigger block). The vendor drops the night's orders CSV files in the landing volume folder.",
+ "code": "\"trigger\": {\"file_arrival\": {\n  \"url\": \"/Volumes/workspace/bronze/landing/orders/\",\n  \"wait_after_last_change_seconds\": 60}}\n# was: \"quartz_cron_expression\": \"0 0 2 * * ?\"",
+ "misconception": "A green scheduled run does not prove the data was there. A cron job that fires before the files land loads nothing and still succeeds.",
+ "memory_trick": "Schedules guess. Data triggers know. If the data decides when it's ready, let the data start the job.",
+ "remember": "A schedule runs on time, even when the data is late. Let the data start the job.",
+ "free_note": "Exam guide Section 4, Working with Lakeflow Jobs (16 percent): job schedules and trigger types (scheduled, file arrival, table update); time-based vs data-driven triggers. Free Edition: volume in the workspace catalog; max 5 concurrent job tasks per account. Full lesson: lessons/associate-certification/a15-job-triggers."
+}
