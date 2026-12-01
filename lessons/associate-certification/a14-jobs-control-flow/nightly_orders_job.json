@@ -1,0 +1,35 @@
+{
+  "name": "nightly_orders",
+  "tasks": [
+    {"task_key": "ingest_orders",
+     "max_retries": 2,
+     "min_retry_interval_millis": 60000,
+     "notebook_task": {"notebook_path": "/Workspace/Shared/a14/01_ingest_orders"}},
+    {"task_key": "has_new_orders",
+     "depends_on": [{"task_key": "ingest_orders"}],
+     "condition_task": {"op": "GREATER_THAN",
+                        "left": "{{tasks.ingest_orders.values.new_rows}}",
+                        "right": "0"}},
+    {"task_key": "silver_orders",
+     "depends_on": [{"task_key": "has_new_orders", "outcome": "true"}],
+     "sql_task": {"file": {"path": "/Workspace/Shared/a14/02_silver_orders.sql", "source": "WORKSPACE"},
+                  "warehouse_id": "WAREHOUSE_ID"}},
+    {"task_key": "gold_daily_sales",
+     "depends_on": [{"task_key": "silver_orders"}],
+     "sql_task": {"file": {"path": "/Workspace/Shared/a14/03_gold_daily_sales.sql", "source": "WORKSPACE"},
+                  "warehouse_id": "WAREHOUSE_ID"}},
+    {"task_key": "land_region_files",
+     "depends_on": [{"task_key": "gold_daily_sales"}],
+     "for_each_task": {
+       "inputs": "[\"TX\", \"CO\", \"OK\"]",
+       "concurrency": 3,
+       "task": {"task_key": "land_region_file",
+                "notebook_task": {"notebook_path": "/Workspace/Shared/a14/04_land_region_file",
+                                  "base_parameters": {"region": "{{input}}"}}}}},
+    {"task_key": "notify_on_failure",
+     "depends_on": [{"task_key": "ingest_orders"}, {"task_key": "silver_orders"},
+                    {"task_key": "gold_daily_sales"}, {"task_key": "land_region_files"}],
+     "run_if": "AT_LEAST_ONE_FAILED",
+     "notebook_task": {"notebook_path": "/Workspace/Shared/a14/05_notify_on_failure"}}
+  ]
+}

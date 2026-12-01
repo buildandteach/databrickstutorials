@@ -1,0 +1,63 @@
+{
+ "kind": "lesson",
+ "title": "A15 Job triggers: scheduled, file arrival and table update cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A15 \u00b7 SECTION 4 (16%) \u00b7 LAKEFLOW JOBS TRIGGERS",
+ "pages": [
+  {
+   "title": "A15 \u00b7 Job triggers: scheduled, file arrival and table update",
+   "lede": [
+    "Objectives (S4): implement job schedules with an understanding of trigger types (scheduled, file arrival, table update); choose time-based or data-driven triggers from data availability and pipeline dependencies.",
+    "Job 1 orders_ingest: File arrival on a Unity Catalog (UC) volume folder -> ingest_orders -> silver_orders. Job 2 orders_gold: Table update on workspace.silver.orders -> gold -> dashboard."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Trigger types: what starts a job run",
+     "code": "Scheduled     a clock time or interval                 time-based\nFile arrival  new files in a UC volume / external loc  data-driven\nTable update  a monitored table is updated             data-driven\nContinuous    the previous run finished or failed      always on\nNone          Run now, or another tool                 manual",
+     "note": "Add trigger under Schedules & Triggers (API: schedule / trigger / continuous). The trap: a 2:00 AM schedule runs before late files land, loads 0 rows and ends green. 3:00 AM only moves the guess."
+    },
+    {
+     "heading": "2. Scheduled: the clock",
+     "code": "Simple    every 12 hours (the scheduler picks the first run time)\nAdvanced  period, start time, time zone; Show Cron Syntax\n{\"schedule\": {\"quartz_cron_expression\": \"0 0 2 * * ?\",\n              \"timezone_id\": \"UTC\", \"pause_status\": \"UNPAUSED\"}}",
+     "note": "Quartz: seconds first, 0 0 2 * * ? = 2:00 AM daily. At least 10 s between runs. Daylight saving time can skip an hourly job: use UTC. Runs can start minutes late. Right for a known ready time or a 6:30 AM report."
+    },
+    {
+     "heading": "3. File arrival: start when the files land",
+     "code": "{\"trigger\": {\"pause_status\": \"UNPAUSED\", \"file_arrival\": {\n  \"url\": \"/Volumes/workspace/bronze/landing/orders/\",\n  \"wait_after_last_change_seconds\": 60}}}\nWait after last change  debounce: each new file resets the timer\nMinimum time between    cooldown: 900 = at most 1 run per 15 min",
+     "note": "About every minute (best effort), all subfolders, no wildcards (* or ?). Only NEW files start runs: a same-name overwrite does not. READ on the location + CAN MANAGE on the job. Without file events: max 50 such jobs, 10,000 files per path. Load only new rows: MERGE (A14) or Auto Loader (A04)."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a15-job-triggers) \u00b7 Previous: A14 (a14-jobs-control-flow) \u00b7 Next: A16 managed vs. external tables"
+   ]
+  },
+  {
+   "title": "Table update, continuous, checklist, practice",
+   "blocks": [
+    {
+     "heading": "4. Table update: start when the upstream table changes",
+     "code": "{\"trigger\": {\"pause_status\": \"UNPAUSED\", \"table_update\": {\n  \"table_names\": [\"workspace.silver.orders\"],\n  \"condition\": \"ANY_UPDATED\"}}}     ALL_UPDATED = wait for every table\nrun parameter: {{job.trigger.table_update.updated_tables}}",
+     "note": "UC managed Delta and Iceberg, external Delta, materialized views, streaming tables, views. Up to 25 tables; more than 10 needs file events. Run as identity: SELECT + USE CATALOG + USE SCHEMA, or the trigger fails to evaluate. A daytime backfill also refreshes gold."
+    },
+    {
+     "heading": "5. Continuous, multiple triggers, Free Edition",
+     "text": "Continuous: new run as soon as the last ends; always-on streaming only. One instance, no task dependencies or retry policies; serverless: AvailableNow. Multiple triggers (Beta): up to 5. One active run per job by default. Free Edition: a workspace-catalog volume works; max 5 concurrent job tasks. Paid only: external locations, file events (Free Edition: 10 tables max)."
+    },
+    {
+     "heading": "6. Choosing a trigger (checklist)",
+     "text": "1 What says the data is ready? Files: file arrival. A table: table update. Only a reliable time: schedule. 2 Time fixed by the business? Schedule. 3 Files in a batch? Wait after last change. 4 More than one writer upstream? Trigger on the table. 5 Safe to run twice? MERGE, COPY INTO, Auto Loader. 6 Really always on? Only then continuous. Cell 14: choose_trigger(). Memory trick: Schedules guess. Data triggers know."
+    },
+    {
+     "heading": "Exam-style questions",
+     "text": "Opening: 2:00 AM schedule, files land at 2:40 AM, green run, a day missing: B, a file arrival trigger on the landing folder. Later: gold must refresh after every silver.orders change, backfills included, never when unchanged: C, a table update trigger on workspace.silver.orders."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 6 files in about 20 s, one run: Wait after last change = 60 (each file resets the timer). Q2 Same-name overwrite of orders.csv, no file events, no run: only NEW files count; use unique names. Q3 Run only after BOTH tables update: Trigger when All tables are updated (ALL_UPDATED)."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 4. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Outputs from local Apache Spark 4.0.1 + Delta Lake and local Python runs, not Databricks; trigger behavior and limits from the Databricks docs (checked Dec 1, 2026)."
+   ]
+  }
+ ]
+}
