@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Implement control flows (retries and conditional tasks such as branching and looping) using Lakeflow Jobs for pipeline orchestration.
 
-Video coming soon.
+Video: [youtu.be/eKb-a1nbLZM](https://youtu.be/eKb-a1nbLZM)
 
 Previous lessons: [A12 Spark tuning basics](../a12-spark-tuning-basics/), [A13 Lakeflow Jobs tasks and dependencies](../a13-lakeflow-jobs-tasks-dependencies/). Companion Short: [jobs-retry-not-idempotent](../../../shorts/jobs-retry-not-idempotent/).
 

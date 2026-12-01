@@ -1,6 +1,6 @@
 # Lakeflow Jobs: Gold Ran Before Silver? Add the Dependency (Tasks and Dependencies)
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/n3Wn1kfTyC0](https://youtube.com/shorts/n3Wn1kfTyC0)
 
 Companion to [Lesson A13, Lakeflow Jobs: Tasks and Dependencies](../../lessons/associate-certification/a13-lakeflow-jobs-tasks-dependencies/) in the Databricks Data Engineer Associate Series. Exam guide Section 4, Working with Lakeflow Jobs.
 
