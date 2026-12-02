@@ -1,6 +1,6 @@
 # Job Triggers: Cron Ran Before the Files Landed? Use a File Arrival Trigger (Lakeflow Jobs)
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/5v6wQJUa-gE](https://youtube.com/shorts/5v6wQJUa-gE)
 
 Companion to [Lesson A15, Job Triggers: Scheduled, File Arrival and Table Update](../../lessons/associate-certification/a15-job-triggers/) in the Databricks Data Engineer Associate Series. Exam guide Section 4, Working with Lakeflow Jobs.
 

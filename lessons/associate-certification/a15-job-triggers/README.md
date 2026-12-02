@@ -7,7 +7,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 - Implement job schedules using Lakeflow Jobs with an understanding of trigger types (scheduled, file arrival, and table update).
 - Choose between time-based and data-driven triggers based on data availability and pipeline dependencies.
 
-Video coming soon.
+Video: [youtu.be/S-lHh9yQoxY](https://youtu.be/S-lHh9yQoxY)
 
 Previous lessons: [A13 Lakeflow Jobs tasks and dependencies](../a13-lakeflow-jobs-tasks-dependencies/), [A14 Jobs control flow](../a14-jobs-control-flow/). Companion Short: [job-trigger-cron-before-files](../../../shorts/job-trigger-cron-before-files/).
 
