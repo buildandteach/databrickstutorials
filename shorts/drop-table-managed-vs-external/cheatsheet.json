@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "unity catalog: drop managed vs external",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  UNITY CATALOG: MANAGED VS EXTERNAL TABLES",
+ "title": "DROP TABLE: managed vs external. Are the files gone?",
+ "definition": "A managed table stores its data files in the managed storage of its schema or catalog, and Unity Catalog manages reads, writes, storage, layout and optimization. It is the default and recommended table type. An external table points at a LOCATION inside an external location registered in Unity Catalog. Unity Catalog manages its metadata, but not its files.",
+ "points": [
+  "A16 exam-style question: you drop gold.daily_sales (managed) and vendor_raw.orders_drop (external). What happens to the data files? Answer: C, the managed files are deleted and the external files stay.",
+  "Managed: DROP TABLE removes the table, and the data files are deleted after the recovery period (7 days by default). External: DROP TABLE removes only the metadata; the files stay in your storage until you delete them yourself.",
+  "Dropped by mistake? SHOW TABLES DROPPED lists what you can recover, and UNDROP TABLE brings back managed and external tables within the recovery period. Before any DROP, check the type with DESCRIBE EXTENDED (Type: MANAGED or EXTERNAL). No LOCATION = managed, a LOCATION = external.",
+  "Convert: ALTER TABLE ... SET MANAGED turns an external Delta table into a managed one and keeps the name, grants and history. UNSET MANAGED rolls it back within 14 days. Free Edition: custom storage locations are not supported, so external tables need a paid workspace."
+ ],
+ "example_note": "A16 scenario. The managed gold table and the external vendor drop zone (example s3:// path, paid workspace).",
+ "code": "DESCRIBE EXTENDED workspace.gold.daily_sales;  -- Type: MANAGED\nDROP TABLE workspace.gold.daily_sales;    -- files deleted after 7 days\nUNDROP TABLE workspace.gold.daily_sales;  -- within the recovery period\nDROP TABLE workspace.vendor_raw.orders_drop;  -- metadata only, files stay",
+ "misconception": "DROP TABLE does not always leave the files behind. That is only true for external tables. On a managed table, DROP deletes the data after the recovery period.",
+ "memory_trick": "Whoever manages the files decides what DROP deletes. Managed means Unity Catalog manages them. External means you do.",
+ "remember": "Drop a managed table, and the data goes with it. Check the type before you drop.",
+ "free_note": "Exam guide Section 7, Governance and Security (15 percent): managed vs external tables in Unity Catalog (create, modify, delete, convert). Free Edition: managed tables only (no custom storage locations). Full lesson: lessons/associate-certification/a16-managed-vs-external-tables."
+}
