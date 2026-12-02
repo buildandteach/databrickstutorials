@@ -1,0 +1,63 @@
+{
+ "kind": "lesson",
+ "title": "A16 Managed vs. external tables cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A16 \u00b7 SECTION 7 (15%) \u00b7 GOVERNANCE AND SECURITY",
+ "pages": [
+  {
+   "title": "A16 \u00b7 Managed vs. external tables",
+   "lede": [
+    "Free Edition: managed half works. External tables and SET MANAGED need a paid workspace (no custom storage locations). Objective (S7): differentiate between managed and external tables in Unity Catalog; create, modify, delete and convert them. Memory trick: whoever manages the files decides what DROP deletes."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Who manages the files?",
+     "code": "              Managed                  External\nFiles         schema/catalog storage   your LOCATION (external loc.)\nManaged by    Unity Catalog            you (UC keeps metadata only)\nCreate        no LOCATION              LOCATION '...'\nDROP          files deleted later      metadata only, files stay\nFormats       Delta, Iceberg           Delta, CSV, JSON, Parquet",
+     "note": "Managed: the default and recommended type. External: data not compatible with managed tables, or read by path by outside tools."
+    },
+    {
+     "heading": "2. Create and check the type",
+     "code": "CREATE TABLE workspace.gold.daily_sales (...);       -- managed\nCREATE TABLE ... USING CSV LOCATION 's3://example/...';  -- external\ndf.write.saveAsTable(...)  managed; + .option(\"path\", ...) external\nDESCRIBE EXTENDED workspace.gold.daily_sales;   -- Type, Location\nSELECT table_name, table_type FROM system.information_schema.tables;",
+     "note": "Both need USE CATALOG, USE SCHEMA, CREATE TABLE. External also: CREATE EXTERNAL TABLE on the external location (paid workspace; s3 path is an example)."
+    },
+    {
+     "heading": "3. Modify: ALTER TABLE works on both",
+     "code": "ALTER TABLE workspace.gold.daily_sales ADD COLUMNS (order_count INT);\nALTER TABLE workspace.gold.daily_sales SET TBLPROPERTIES ('quality' = 'gold');\nCOMMENT ON TABLE workspace.gold.daily_sales IS 'Curated daily sales';",
+     "note": "External catch: path-based changes are not synced; run MSCK REPAIR TABLE ... SYNC METADATA. Managed: no path access."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a16-managed-vs-external-tables) \u00b7 Previous: A15 (a15-job-triggers) \u00b7 Next: A17 GRANT, REVOKE and DENY"
+   ]
+  },
+  {
+   "title": "Delete, convert, checklist, practice",
+   "blocks": [
+    {
+     "heading": "4. Delete and recover: the exam trap",
+     "code": "DROP TABLE workspace.gold.daily_sales;        -- managed: files deleted after the period\nDROP TABLE workspace.vendor_raw.orders_drop;  -- external: metadata only\nSHOW TABLES DROPPED IN workspace.gold;\nUNDROP TABLE workspace.gold.daily_sales;      -- within 7 days (default)",
+     "note": "Owner or MANAGE to drop. UNDROP recovers managed AND external tables; keys do not return. Period: 0 or 7 to 30 days (RETAIN DROPPED, Public Preview). Dashboard table? CREATE OR REPLACE."
+    },
+    {
+     "heading": "5. Convert: SET MANAGED / UNSET MANAGED (paid workspace)",
+     "code": "ALTER TABLE workspace.silver.customers_ext SET MANAGED;\nDESCRIBE EXTENDED workspace.silver.customers_ext;   -- Type: MANAGED\nALTER TABLE workspace.silver.customers_ext UNSET MANAGED;  -- within 14 days",
+     "note": "Delta only; Runtime 17.3 LTS or above or serverless; OWNER or MANAGE. Keeps name, grants, history; no downtime. No MOVE or COPY (foreign tables only). No SET EXTERNAL. Vendor CSV is not Delta: COPY INTO or Auto Loader."
+    },
+    {
+     "heading": "6. Managed or external? (checklist)",
+     "text": "1 Who owns the storage? Only Databricks: managed. 2 What should DROP do? Files must survive: external. 3 Who reads by path? Outside tools: external. 4 Format? Delta or Iceberg can be managed. 5 Databricks owns it now? SET MANAGED, 14 days to UNSET. 6 Before any DROP: check the type and the recovery period."
+    },
+    {
+     "heading": "Exam-style questions",
+     "text": "Opening: managed gold.daily_sales dropped, dashboard empty: B, UNDROP TABLE. Later: external Delta customers_ext, keep name, grants, history: B, ALTER TABLE ... SET MANAGED."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 Clause that makes a table external, and without it? LOCATION; none = managed. Q2 DROP TABLE on external orders_drop: the CSV files? Only metadata is removed; files stay. Q3 Undo SET MANAGED: ALTER TABLE ... UNSET MANAGED, within 14 days."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 7. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; outputs and behavior are from the Databricks docs (checked Dec 2, 2026)."
+   ]
+  }
+ ]
+}
