@@ -1,0 +1,62 @@
+{
+ "kind": "lesson",
+ "title": "A17 GRANT, REVOKE and DENY cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A17 \u00b7 SECTION 7 (15%) \u00b7 GOVERNANCE AND SECURITY",
+ "pages": [
+  {
+   "title": "A17 \u00b7 GRANT, REVOKE and DENY",
+   "lede": [
+    "Objective (S7): configure access controls using the UI and SQL by applying GRANT, REVOKE, and DENY to principals (users, groups, service principals) at appropriate levels of the security hierarchy. Free Edition: one user, so second-principal steps are code only, and DENY cannot run. Memory trick: GRANT gives. REVOKE takes back. Unity Catalog has no DENY."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Three statements, two places",
+     "code": "GRANT  priv ON securable TO   principal  -- Unity Catalog + Hive metastore\nREVOKE priv ON securable FROM principal  -- Unity Catalog + Hive metastore\nDENY   priv ON securable TO   principal  -- ONLY hive_metastore (legacy)",
+     "note": "DENY docs: \"not supported by Unity Catalog\". Legacy: DENY beats any grant, a schema DENY covers its objects, undo with REVOKE. ABAC (attribute-based access control) DENY policies, Beta, are a separate feature."
+    },
+    {
+     "heading": "2. Read needs three privileges. Grants flow down",
+     "code": "USE CATALOG on workspace + USE SCHEMA on workspace.gold\n  + SELECT on the table (or inherited from schema / catalog)\nMODIFY (insert, update, delete) also needs SELECT + both USE\nCATALOG -> SCHEMA -> TABLE: current AND future objects inherit",
+     "note": "SELECT alone is not enough. A table grant covers that table only; a schema grant covers tables created later. Metastore grants do not inherit (READ METADATA is the exception). Beta: INSERT, UPDATE, DELETE as least-privilege alternatives to MODIFY."
+    },
+    {
+     "heading": "3. The scenario (second principal: code only in Free Edition)",
+     "code": "GRANT USE CATALOG ON CATALOG workspace TO analysts;\nGRANT USE SCHEMA, SELECT ON SCHEMA workspace.gold TO analysts;\nGRANT USE SCHEMA, SELECT, MODIFY, CREATE TABLE ON SCHEMA workspace.gold\n  TO `00000000-0000-0000-0000-000000000000`;  -- service principal app ID\nREVOKE MODIFY ON SCHEMA workspace.gold FROM data_engineers;",
+     "note": "Grant to groups, not people. A service principal is named by its application ID in backticks. The creator owns the object (ALTER TABLE ... OWNER TO)."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a17-grant-revoke-deny) \u00b7 Previous: A16 (a16-managed-vs-external-tables) \u00b7 Next: A18 row filters and column masks"
+   ]
+  },
+  {
+   "title": "Revoke where you granted, checklist, practice",
+   "blocks": [
+    {
+     "heading": "4. SHOW GRANTS, then REVOKE at the level of the grant",
+     "code": "SHOW GRANTS ON TABLE workspace.gold.daily_sales;  -- objectType = where\nSHOW GRANTS analysts ON SCHEMA workspace.gold;\nREVOKE SELECT ON SCHEMA workspace.gold FROM contractors;\n-- a table REVOKE leaves a schema grant in place (REVOKE still succeeds)",
+     "note": "SHOW GRANTS lists granted and inherited privileges; owners are not listed with ALL PRIVILEGES. UI: Catalog Explorer, Permissions tab, Grant / Revoke. Who can: owner, parent owner, MANAGE, metastore admin."
+    },
+    {
+     "heading": "5. Free Edition",
+     "text": "Can: GRANT, REVOKE, SHOW GRANTS on your own objects (notebook cells 1 to 6, built-in account users group), the Permissions tab. Code only: analysts, data_engineers, a service principal, signing in as a second reader (paid_workspace_only.sql). Cannot: DENY (legacy features not supported)."
+    },
+    {
+     "heading": "6. Before you grant or revoke (checklist)",
+     "text": "1 Principal: groups for people, a service principal for jobs. 2 Level: the lowest one that covers what they need. 3 Privilege: SELECT reads, MODIFY writes (plus SELECT), CREATE TABLE creates. 4 Usage: USE CATALOG and USE SCHEMA too. 5 Remove: REVOKE where the grant was made; DENY is legacy only. 6 Verify: SHOW GRANTS on table, schema and catalog."
+    },
+    {
+     "heading": "Exam-style questions",
+     "text": "Opening: contractors got SELECT on the gold schema and must lose it: C, REVOKE SELECT ON SCHEMA workspace.gold FROM contractors (DENY fails in Unity Catalog; a table REVOKE leaves the schema grant). Later: analysts read all current and future gold tables, fewest grants: B, USE CATALOG + USE SCHEMA, SELECT on the schema."
+    },
+    {
+     "heading": "Practice challenge",
+     "text": "Q1 SELECT on gold.daily_sales but the query fails? USE CATALOG and USE SCHEMA are missing. Q2 Schema grant, new weekly_sales next week: readable? Yes, schema grants cover future tables. Q3 Undo a legacy hive_metastore DENY? REVOKE SELECT ... FROM the user (a GRANT would not work: DENY wins)."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 7. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; outputs and behavior are from the Databricks docs (checked Dec 3, 2026)."
+   ]
+  }
+ ]
+}
