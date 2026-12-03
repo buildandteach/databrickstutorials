@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "unity catalog: revoke vs deny",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  UNITY CATALOG: GRANT, REVOKE AND DENY",
+ "title": "DENY in Unity Catalog? It fails. Use REVOKE.",
+ "definition": "GRANT gives a privilege on a securable (catalog, schema, table) to a principal (user, group or service principal). REVOKE removes a granted privilege. DENY blocks a privilege and wins over grants, but the DENY statement is not supported by Unity Catalog: it applies only to the legacy hive_metastore catalog.",
+ "points": [
+  "A17 exam-style question: contractors must stop reading workspace.gold.daily_sales. A) DENY SELECT ... TO contractors, B) REVOKE SELECT ... FROM contractors, C) DROP TABLE, D) GRANT MODIFY. Answer: B.",
+  "In Unity Catalog a principal has a privilege only if it was granted (directly, through a group, or inherited). Remove it with REVOKE ... FROM. A REVOKE succeeds even if the privilege was never granted.",
+  "Grants flow down: catalog > schema > table, to current and future objects. Revoke at the level where the grant was made; a table REVOKE does not undo a schema grant. Check with SHOW GRANTS.",
+  "Reading a table needs USE CATALOG + USE SCHEMA + SELECT. In the legacy Hive metastore, DENY beats any grant and is undone with REVOKE. Free Edition: no legacy features (no DENY) and one user, so groups can't be fully tested."
+ ],
+ "example_note": "A17 scenario. Analysts read gold; take access back with REVOKE at the schema level.",
+ "code": "GRANT USE CATALOG ON CATALOG workspace TO analysts;\nGRANT USE SCHEMA, SELECT ON SCHEMA workspace.gold TO analysts;\nSHOW GRANTS contractors ON SCHEMA workspace.gold;\nREVOKE SELECT ON SCHEMA workspace.gold FROM contractors;",
+ "misconception": "DENY is not how you remove access in Unity Catalog. The DENY statement only works in the legacy Hive metastore. In Unity Catalog, REVOKE the grant.",
+ "memory_trick": "GRANT gives. REVOKE takes back. Unity Catalog has no DENY.",
+ "remember": "In Unity Catalog, remove access with REVOKE, not DENY, at the level where you granted it.",
+ "free_note": "Exam guide Section 7, Governance and Security (15 percent): GRANT, REVOKE and DENY privileges to users, groups and service principals at the right level. Full lesson: lessons/associate-certification/a17-grant-revoke-deny."
+}
