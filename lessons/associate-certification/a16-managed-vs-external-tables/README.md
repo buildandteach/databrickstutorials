@@ -6,7 +6,7 @@ Exam relevance: *Databricks Certified Data Engineer Associate* exam guide (Augus
 
 - Differentiate between managed and external tables in Unity Catalog and perform basic operations (create, modify, delete, and convert between managed and external tables) on them.
 
-Video coming soon.
+Video: [youtu.be/17F4INxFdtM](https://youtu.be/17F4INxFdtM)
 
 Previous lesson: [A15 Job triggers](../a15-job-triggers/). Companion Short: [drop-table-managed-vs-external](../../../shorts/drop-table-managed-vs-external/).
 

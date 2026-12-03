@@ -1,6 +1,6 @@
 # DROP TABLE: Managed vs External, Are the Files Gone? (Unity Catalog)
 
-Video: Short coming soon (pending review) on [youtube.com/@buildandteach](https://youtube.com/@buildandteach)
+Video: [youtube.com/shorts/1HWTNWUWEkk](https://youtube.com/shorts/1HWTNWUWEkk)
 
 Companion to [Lesson A16, Managed vs. External Tables](../../lessons/associate-certification/a16-managed-vs-external-tables/) in the Databricks Data Engineer Associate Series. Exam guide Section 7, Governance and Security.
 
