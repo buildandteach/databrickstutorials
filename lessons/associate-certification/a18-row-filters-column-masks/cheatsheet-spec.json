@@ -1,0 +1,61 @@
+{
+ "kind": "lesson",
+ "title": "A18 Row filters and column masks cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A18 \u00b7 SECTION 7 (15%) \u00b7 GOVERNANCE AND SECURITY",
+ "pages": [
+  {
+   "title": "A18 \u00b7 Row filters and column masks",
+   "lede": [
+    "Objective (S7): understand column-level masking and row-level security to restrict data visibility based on user groups. Both are SQL user-defined functions (UDFs) attached to a Unity Catalog table and applied at query time. Memory trick: Filter drops rows. Mask hides values."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Row filter or column mask",
+     "code": "ROW FILTER  hides whole rows   returns BOOLEAN (FALSE/NULL = left out)\n  ALTER TABLE t SET ROW FILTER f ON (col)   -- one per table\nCOLUMN MASK hides one value    returns the column's type\n  ALTER TABLE t ALTER COLUMN c SET MASK f   -- one per column",
+     "note": "Remove: DROP ROW FILTER / ALTER COLUMN c DROP MASK. Hide records: row filter. Hide a value (email): column mask."
+    },
+    {
+     "heading": "2. Mask customers.email for everyone outside email_readers",
+     "code": "CREATE OR REPLACE FUNCTION workspace.gold.email_mask(email STRING)\nRETURNS STRING\nRETURN CASE WHEN is_account_group_member('email_readers')\n            THEN email ELSE 'REDACTED' END;\nALTER TABLE workspace.gold.customers\n  ALTER COLUMN email SET MASK workspace.gold.email_mask;",
+     "note": "First parameter = the masked column. The mask runs as each row is fetched; WHERE, joins and ORDER BY see the masked value."
+    },
+    {
+     "heading": "3. Filter workspace.gold.orders by region",
+     "code": "CREATE OR REPLACE FUNCTION workspace.gold.orders_region_filter(region STRING)\nRETURNS BOOLEAN\nRETURN is_account_group_member('sales_admins')\n    OR (region = 'US' AND is_account_group_member('us_analysts'))\n    OR (region = 'EU' AND is_account_group_member('eu_analysts'));\nALTER TABLE workspace.gold.orders\n  SET ROW FILTER workspace.gold.orders_region_filter ON (region);",
+     "note": "ON (region) passes each row's region in. At creation: WITH ROW FILTER f ON (col); MASK f on a column."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a18-row-filters-column-masks) \u00b7 Previous: A17 (a17-grant-revoke-deny) \u00b7 Next: A19 ABAC policies"
+   ]
+  },
+  {
+   "title": "Groups, the owner trap, views, checklist",
+   "blocks": [
+    {
+     "heading": "4. Groups and the owner trap",
+     "text": "is_account_group_member('g'): TRUE if the querying user is a direct or indirect member at the account level. is_member() checks workspace-level groups only; avoid it with Unity Catalog data. Identity checks run as the querying user. The table owner is NOT exempt: no exception list, so an owner outside every group gets 0 rows / REDACTED. Fix: add the right group to the function. Owner-proof rules: ABAC (attribute-based access control) policies, A19."
+    },
+    {
+     "heading": "5. Who can attach, rules, compute",
+     "text": "Attach: EXECUTE on the function + USE SCHEMA + USE CATALOG. Add or remove on an existing table: the owner, or MANAGE + SELECT. Drop the filter or mask BEFORE DROP FUNCTION (else the table is inaccessible). Match parameter and column types (spark.sql.ansi.enabled false: uncastable values become NULL). Compute: SQL warehouse, standard access mode, or dedicated on Runtime 15.4 LTS+. No time travel or clones. List: information_schema.row_filters / column_masks."
+    },
+    {
+     "heading": "6. Filters and masks vs a dynamic view",
+     "text": "Filter/mask: on the table itself, every query protected, no new object, cannot be applied to a view. Dynamic view: a second object (keep users off the base table), can join and reshape, full query optimization, but limited auditing and no protection against probing attacks. Neither grants access: USE CATALOG, USE SCHEMA and SELECT still apply (A17)."
+    },
+    {
+     "heading": "7. Checklist + Free Edition",
+     "text": "1 Rows? row filter. 2 One sensitive value? column mask. 3 Who sees all? that group in the function (include testers). 4 Access first: filters and masks never grant. 5 Many tables? ABAC (A19). 6 Verify, then drop it before its function. Free Edition: not on the unsupported list; notebook cells 1 to 8 (current_user() in cell 5). Second user / account groups: paid_workspace_only.sql."
+    },
+    {
+     "heading": "Exam-style questions + practice",
+     "text": "Opening: a mask on region for us_analysts? B, every row still comes back with region HIDDEN; use a row filter. Owner, eu_only filter: B, only EU rows. Q1 every row, hide email: column mask. Q2 ALTER TABLE ... ALTER COLUMN email SET MASK f. Q3 before dropping the function: ALTER TABLE ... DROP ROW FILTER."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 7. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; outputs and behavior are from the Databricks docs (checked Dec 4, 2026)."
+   ]
+  }
+ ]
+}
