@@ -48,6 +48,7 @@ Daily lessons mapped to the August 2026 Databricks Certified Data Engineer Assoc
 | [A15 · Job triggers: scheduled, file arrival and table update](lessons/associate-certification/a15-job-triggers/) | [PDF](lessons/associate-certification/a15-job-triggers/cheatsheet.pdf) | Databricks Data Engineer Associate Exam Prep, Lesson 15. A schedule when the time is fixed, a file arrival trigger when files land, and a table update trigger for the downstream job | [youtu.be/S-lHh9yQoxY](https://youtu.be/S-lHh9yQoxY) |
 | [A16 · Managed vs. external tables](lessons/associate-certification/a16-managed-vs-external-tables/) | [PDF](lessons/associate-certification/a16-managed-vs-external-tables/cheatsheet.pdf) | Databricks Data Engineer Associate Exam Prep, Lesson 16. A managed DROP deletes the files after the recovery period, an external DROP removes only the metadata, and SET MANAGED converts a Delta table | [youtu.be/17F4INxFdtM](https://youtu.be/17F4INxFdtM) |
 | [A17 · GRANT, REVOKE and DENY](lessons/associate-certification/a17-grant-revoke-deny/) | [PDF](lessons/associate-certification/a17-grant-revoke-deny/cheatsheet.pdf) | Databricks Data Engineer Associate Exam Prep, Lesson 17. GRANT gives a privilege, REVOKE takes it back at the level of the grant, and DENY applies only to the legacy hive_metastore | Video coming soon |
+| A18 | Row filters and column masks | [a18-row-filters-column-masks](lessons/associate-certification/a18-row-filters-column-masks/) | Video coming soon |
 
 ## Shorts
 
