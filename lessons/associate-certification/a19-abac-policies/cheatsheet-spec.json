@@ -1,0 +1,65 @@
+{
+ "kind": "lesson",
+ "title": "A19 Attribute-based access control (ABAC) policies cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A19 \u00b7 SECTION 7 (15%) \u00b7 GOVERNANCE AND SECURITY",
+ "pages": [
+  {
+   "title": "A19 \u00b7 ABAC policies and governed tags",
+   "lede": [
+    "Objective (S7): understand Unity Catalog attribute-based access control (ABAC) policies to centrally control row-level filtering and column masking for sensitive data. Governed tags describe the data; one policy on a catalog or schema covers every matching table, including new ones once tagged. Memory trick: Tag the data, write the rule once. Tables inherit tags; columns never do."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Table-level rule (A18) or ABAC policy (A19)",
+     "code": "TABLE-LEVEL  ALTER TABLE ... SET MASK: one named table,\n             owner CAN remove it\nABAC POLICY  CREATE POLICY ... ON SCHEMA: every tagged table,\n             TO / EXCEPT, owner CANNOT remove it",
+     "note": "Choose ABAC: same data in many tables (new ones coming) or owners must not remove the rule. Neither grants access."
+    },
+    {
+     "heading": "2. Governed tags, then tag the COLUMNS",
+     "code": "CREATE GOVERNED TAG pii VALUES ('email');\nCREATE GOVERNED TAG geo VALUES ('region');\nALTER TABLE workspace.gold.orders\n  ALTER COLUMN region SET TAGS ('geo' = 'region');\nALTER TABLE workspace.gold.customers\n  ALTER COLUMN email SET TAGS ('pii' = 'email');",
+     "note": "Tag CREATE: account + workspace admins by default. SQL: Databricks SQL or Runtime 18.1+ (else UI: Catalog > Govern > Governed Tags). Assign: ASSIGN on the tag + APPLY TAG on the table."
+    },
+    {
+     "heading": "3. Two schema policies (drop the A18 table-level rules first)",
+     "code": "CREATE POLICY gold_email_mask ON SCHEMA workspace.gold\nCOLUMN MASK workspace.gold.email_mask\nTO `account users` FOR TABLES\nMATCH COLUMNS has_tag_value('pii', 'email') AS em\nON COLUMN em;",
+     "note": "Row filter twin: gold_region_filter ... ROW FILTER workspace.gold.orders_region_filter ... MATCH COLUMNS has_tag_value('geo', 'region') AS rgn USING COLUMNS (rgn). Check: SHOW EFFECTIVE POLICIES ON TABLE ... Undo: DROP POLICY name ON SCHEMA ..."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a19-abac-policies) \u00b7 Previous: A18 (a18-row-filters-column-masks) \u00b7 Next: A20 Git folders and Declarative Automation Bundles"
+   ]
+  },
+  {
+   "title": "Inheritance, who, rules, DENY, checklist",
+   "blocks": [
+    {
+     "heading": "4. Scope and inheritance",
+     "text": "Scope = the ON object; attach at the highest level that makes sense. Catalog/schema tags inherit to tables; COLUMNS NEVER INHERIT. WHEN matches tables (inherited tags count); MATCH COLUMNS sees direct column tags only."
+    },
+    {
+     "heading": "5. Who can create, status, compute",
+     "text": "Create/edit/drop: MANAGE or ownership + EXECUTE on the user-defined function (UDF). Owners cannot remove a catalog/schema policy. GA: row filter + column mask policies, governed tags. Beta: DENY, metastore-level, views, identity attributes. Compute: serverless or Runtime 16.4+."
+    },
+    {
+     "heading": "6. Rules from the docs",
+     "text": "One distinct filter per table, one mask per column per user; different functions = error. Fail closed: old runtimes, clones blocked (EXCEPT can run them). Pipelines run as the owner: add it to EXCEPT. Never delete a tag a policy uses. Quotas: 100/catalog, 100/schema, 50/table, 20 principals."
+    },
+    {
+     "heading": "7. DENY policy (Beta) vs DENY statement",
+     "text": "DENY statement (A17): legacy Hive metastore table ACLs, not Unity Catalog; undo with REVOKE. ABAC DENY policy (Beta): denies only MANAGE ACCESS CONTROL on tag-matched objects, beats any grant incl. ownership, metastore admins exempt; SQL needs Runtime 18 LTS+. Paid workspace only in this lesson."
+    },
+    {
+     "heading": "8. Checklist + Free Edition",
+     "text": "1 Tag columns 2 Highest scope 3 WHEN picks tables 4 TO restricted, EXCEPT trusted 5 Owner-proof? ABAC 6 Drop conflicting table rules 7 SHOW EFFECTIVE POLICIES. Free Edition: not on the unsupported list, serverless OK, UNCONFIRMED (no live run). Groups, second user, DENY: paid_workspace_only.sql."
+    },
+    {
+     "heading": "Exam-style questions + practice",
+     "text": "Opening: table tagged pii=email, column not: B, real emails (MATCH COLUMNS sees column tags only). 40 tables, owners must not remove: C, schema column mask policy on pii=email. Q1 MANAGE on the schema or ownership. Q2 catalog policy: new tagged table masked automatically. Q3 table mask f1 + policy f2 on the same column: error."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 7. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; outputs and behavior are from the Databricks docs (checked Dec 5, 2026)."
+   ]
+  }
+ ]
+}
