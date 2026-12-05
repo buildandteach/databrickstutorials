@@ -50,6 +50,8 @@ Daily lessons mapped to the August 2026 Databricks Certified Data Engineer Assoc
 | [A17 · GRANT, REVOKE and DENY](lessons/associate-certification/a17-grant-revoke-deny/) | [PDF](lessons/associate-certification/a17-grant-revoke-deny/cheatsheet.pdf) | Databricks Data Engineer Associate Exam Prep, Lesson 17. GRANT gives a privilege, REVOKE takes it back at the level of the grant, and DENY applies only to the legacy hive_metastore | Video coming soon |
 | A18 | Row filters and column masks | [a18-row-filters-column-masks](lessons/associate-certification/a18-row-filters-column-masks/) | Video coming soon |
 | A19 | ABAC policies | [a19-abac-policies](lessons/associate-certification/a19-abac-policies/) | Video coming soon |
+| A20 Part 1 | Git folders | [a20-part1-git-folders](lessons/associate-certification/a20-part1-git-folders/) | Video coming soon |
+| A20 Part 2 | Declarative Automation Bundles and the Databricks CLI | [a20-part2-bundles-cli](lessons/associate-certification/a20-part2-bundles-cli/) | Video coming soon |
 
 ## Shorts
 

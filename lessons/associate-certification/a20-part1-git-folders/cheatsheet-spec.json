@@ -1,0 +1,65 @@
+{
+ "kind": "lesson",
+ "title": "A20 Part 1 Git folders cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A20 PART 1 \u00b7 SECTION 5 (10%) \u00b7 IMPLEMENTING CI/CD",
+ "pages": [
+  {
+   "title": "A20 Part 1 \u00b7 Git folders (formerly Repos)",
+   "lede": [
+    "Objective (S5): manage your code workflow in the workspace UI: create and switch branches in Databricks Git folders (formerly Databricks Repos), commit and push changes, and create pull requests. Git folders = a visual Git client in the workspace. Memory trick: Own folder, own branch, PR in the provider."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Connect and clone",
+     "code": "Settings > Linked accounts > Add Git credential\n  GitHub: Databricks GitHub app (recommended) or a token\nWorkspace > Users > you > Create > Git folder\n  URL https://github.com/you/orders-etl.git\n  provider GitHub \u00b7 name orders-etl \u00b7 sparse checkout off",
+     "note": "Public repos clone without credentials; push or private repos need write access. CAN MANAGE on the parent folder. HTTPS only, no SSH."
+    },
+    {
+     "heading": "2. Branch, switch, Commit & Push",
+     "code": "Git dialog (branch name next to the notebook title)\n  Create Branch: feature/orders-positive-amounts, base main\n  branch dropdown: switch\n  diff > commit message (required) > Commit & Push",
+     "note": "Uncommitted changes carry over when you switch (if no conflict). Assets missing on the new branch are removed; switching back recreates them with new IDs and URLs."
+    },
+    {
+     "heading": "3. Pull request in the provider, then Pull",
+     "code": "GitHub: New pull request  base main <- compare feature/...\n  review > approve > merge\nDatabricks: switch to main > Pull",
+     "note": "Docs: no permission on the default branch? Create a branch and open the pull request in your Git provider. Pull clears notebook state (outputs). Delete branches in the provider."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a20-part1-git-folders) \u00b7 Previous: A19 (a19-abac-policies) \u00b7 Next: A20 Part 2 Declarative Automation Bundles and the Databricks CLI"
+   ]
+  },
+  {
+   "title": "Merge vs reset, teams, production, limits",
+   "blocks": [
+    {
+     "heading": "4. Merge, rebase or reset (kebab menu)",
+     "text": "Merge: git merge, keeps history, no force push (docs: recommended for beginners). Rebase: rewrites history, then push --force. Reset: git reset --hard + git push --force, loses commits on the local AND remote branch. Conflicts: resolve in the UI, Mark As Resolved, or Abort."
+    },
+    {
+     "heading": "5. Collaborate safely",
+     "text": "Each developer clones their OWN Git folder and works on their OWN branch. One user runs Git operations per folder: switching a shared folder switches it for everyone. Share > Copy link to create Git folder."
+    },
+    {
+     "heading": "6. Production code",
+     "text": "Git folder workspace paths: development and testing. Staging/production Lakeflow Jobs: task source = Git provider (branch, tag or commit); every task in a run uses the same commit. Or an admin's production Git folder (service principal, Can Run) updated by automation. Full CI/CD: Declarative Automation Bundles (Part 2)."
+    },
+    {
+     "heading": "7. Limits and names",
+     "text": "Working branch 1 GB \u00b7 files over 10 MB not viewable \u00b7 per operation 2 GB memory, 4 GB disk writes \u00b7 no GPG signing \u00b7 .gitignore only for untracked files. Names: Repos = Git folders (old /Repos paths still work); Databricks Asset Bundles = Declarative Automation Bundles."
+    },
+    {
+     "heading": "8. Checklist + Free Edition",
+     "text": "1 Own folder 2 Create Branch from main 3 Check the diff, Commit & Push 4 Pull request in the provider 5 After merge: main + Pull 6 Merge, not reset; prod jobs use a Git source. Free Edition: Git folders not on the unsupported list; needs a Git provider account; outbound internet is limited (GitHub reach UNCONFIRMED, no live run)."
+    },
+    {
+     "heading": "Exam-style questions + practice",
+     "text": "Opening: shared Git folder switched by Ben: Ana is on feature-dedup (B). Can't push to main: create a branch, Commit & Push, PR in the provider (B). Q1 Reset = reset --hard + push --force. Q2 Delete branches in the Git provider. Q3 Production task: Git provider source."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 5. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; behavior is from the Databricks docs (fetched Dec 5, 2026)."
+   ]
+  }
+ ]
+}
