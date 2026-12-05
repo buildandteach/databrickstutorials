@@ -1,0 +1,20 @@
+{
+ "kind": "short",
+ "label": "row filter vs column mask",
+ "video_url": "Short coming soon on youtube.com/@buildandteach",
+ "kicker": "SHORT  \u00b7  UNITY CATALOG: ROW FILTERS AND COLUMN MASKS",
+ "title": "Row filter or column mask? Filter rows, mask values.",
+ "definition": "A row filter is a SQL user-defined function (UDF) that returns BOOLEAN for each row; rows where it returns FALSE or NULL are left out. A column mask is a SQL UDF that returns the real or a masked value for one column; every row still comes back. Both are attached to a Unity Catalog table with ALTER TABLE and apply at query time.",
+ "points": [
+  "A18 exam-style question: us_analysts should see only US rows of workspace.gold.orders, and a teammate masks the region column. Do they see only US rows? A) Yes, masked rows drop, B) No, add a row filter, C) Yes, if the mask returns NULL, D) No, mask every column. Answer: B.",
+  "Row filter: ALTER TABLE t SET ROW FILTER f ON (col). One row filter per table. Column mask: ALTER TABLE t ALTER COLUMN c SET MASK f. One mask per column. Remove with DROP ROW FILTER / DROP MASK before DROP FUNCTION.",
+  "Check groups with is_account_group_member() (account-level groups), not is_member() (workspace-level). The table owner is not exempt: the function decides what every user sees, including the owner, so put the groups that need full access in the function.",
+  "Filters and masks never grant access: users still need USE CATALOG, USE SCHEMA and SELECT. A dynamic view is a separate object; filters and masks live on the table itself. Free Edition: not on its unsupported list, but one user, so groups can't be fully tested."
+ ],
+ "example_note": "A18 scenario. Analysts see only their region's orders; only email_readers see real emails.",
+ "code": "CREATE FUNCTION workspace.gold.orders_region_filter(region STRING)\nRETURNS BOOLEAN\nRETURN is_account_group_member('sales_admins')\n    OR (region = 'US' AND is_account_group_member('us_analysts'));\nALTER TABLE workspace.gold.orders\n  SET ROW FILTER workspace.gold.orders_region_filter ON (region);\nALTER TABLE workspace.gold.customers\n  ALTER COLUMN email SET MASK workspace.gold.email_mask;",
+ "misconception": "A column mask does not remove rows. Masking the region column still returns every order. To hide rows, attach a row filter.",
+ "memory_trick": "Filter drops rows. Mask hides values.",
+ "remember": "To hide rows, use a row filter. To hide a value, use a column mask.",
+ "free_note": "Exam guide Section 7, Governance and Security (15 percent): understand column-level masking and row-level security to restrict data visibility based on user groups. Full lesson: lessons/associate-certification/a18-row-filters-column-masks."
+}
