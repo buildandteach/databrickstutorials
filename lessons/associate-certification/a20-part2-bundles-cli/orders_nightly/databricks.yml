@@ -1,0 +1,38 @@
+# Declarative Automation Bundle (formerly Databricks Asset Bundle) for the nightly orders job.
+# Lesson A20 Part 2, Build and Teach. Fictional data. No secrets: authenticate with `databricks auth login`.
+# NOT deployed for the video: behavior is expected from the Databricks docs (fetched Dec 5, 2026).
+bundle:
+  name: orders_nightly
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog for the orders tables
+    default: dev
+  schema:
+    description: Schema for the orders tables
+    default: a20_bundle
+  warehouse_id:
+    description: SQL warehouse for the gold task
+    lookup:
+      warehouse: "Dev WH"
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # workspace:
+    #   host: https://YOUR-DEV-WORKSPACE-URL
+  prod:
+    mode: production
+    git:
+      branch: main
+    # workspace:
+    #   host: https://YOUR-PROD-WORKSPACE-URL
+    variables:
+      catalog: prod
+      warehouse_id:
+        lookup:
+          warehouse: "Prod WH"

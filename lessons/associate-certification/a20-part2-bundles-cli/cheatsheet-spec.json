@@ -1,0 +1,65 @@
+{
+ "kind": "lesson",
+ "title": "A20 Part 2 Declarative Automation Bundles + CLI cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A20 PART 2 \u00b7 SECTION 5 (10%) \u00b7 IMPLEMENTING CI/CD",
+ "pages": [
+  {
+   "title": "A20 Part 2 \u00b7 Bundles and the Databricks CLI",
+   "lede": [
+    "Objectives (S5): bundle variables and overrides across dev, test and prod; deploy Declarative Automation Bundles (formerly Databricks Asset Bundles) that package Lakeflow Jobs, pipelines and other assets; use the Databricks CLI to validate, deploy and manage them. Memory trick: Variables at deploy. Parameters at run."
+   ],
+   "blocks": [
+    {
+     "heading": "1. databricks.yml shape (one file, at the root)",
+     "code": "bundle: {name: orders_nightly}\ninclude: [resources/*.yml]\nvariables:\n  catalog: {default: dev}\n  warehouse_id: {lookup: {warehouse: \"Dev WH\"}}\ntargets:\n  dev:  {mode: development, default: true}\n  prod: {mode: production, git: {branch: main},\n         variables: {catalog: prod}}",
+     "note": "lookup turns a warehouse NAME into its ID at deploy. No secrets in YAML."
+    },
+    {
+     "heading": "2. CLI lifecycle",
+     "code": "databricks auth login --host URL\ndatabricks bundle validate\ndatabricks bundle plan -t dev\ndatabricks bundle deploy -t dev\ndatabricks bundle run -t dev orders_nightly\ndatabricks bundle destroy -t dev",
+     "note": "No -t: the default target. plan = preview only."
+    },
+    {
+     "heading": "3. Variable precedence (first match wins)",
+     "code": "1 --var=\"catalog=qa\"\n2 BUNDLE_VAR_catalog=qa\n3 variable-overrides.json\n4 targets.NAME.variables\n5 variables.NAME.default",
+     "note": "Variables are DEPLOY-time. Per-run: bundle run --params key=value."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a20-part2-bundles-cli) \u00b7 Previous: A20 Part 1 (a20-part1-git-folders) \u00b7 Next: A21 troubleshooting and optimization"
+   ]
+  },
+  {
+   "title": "Modes, CI/CD, workspace UI, checklist",
+   "blocks": [
+    {
+     "heading": "4. Deployment modes",
+     "text": "development: names prefixed [dev yourname], schedules + triggers PAUSED, concurrent runs, no lock. production: checks the Git branch, no cluster overrides, run_as a service principal (recommended)."
+    },
+    {
+     "heading": "5. Promote with CI/CD",
+     "text": "Pull request: validate + plan -t prod. Merge into main: deploy -t prod as a service principal. Same files dev to prod; nobody edits prod by hand."
+    },
+    {
+     "heading": "6. Bundles in the workspace",
+     "text": "A Git folder with databricks.yml at its root is a bundle: Deploy dialog, pick a target, deploy, run. Needs serverless compute; no local install."
+    },
+    {
+     "heading": "7. Names",
+     "text": "Databricks Asset Bundles (DABs) = Declarative Automation Bundles. Jobs = Lakeflow Jobs. Delta Live Tables = Lakeflow pipelines."
+    },
+    {
+     "heading": "8. Checklist + Free Edition",
+     "text": "1 One databricks.yml 2 Variables for catalog + warehouse (lookup) 3 dev: development, default 4 prod: production, branch main 5 validate + plan on every PR 6 deploy prod from CI as a service principal. Free Edition: one workspace, one warehouse; use one catalog + a schema variable; deploy UNCONFIRMED (no live run)."
+    },
+    {
+     "heading": "Exam-style questions + practice",
+     "text": "Opening: --var catalog=qa wins, C. Dev mode schedule: B, prefixed + paused. Q1 bundle plan. Q2 No, deploy-time; redeploy or --params. Q3 One databricks.yml, at the root."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 5. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing was deployed; behavior is from the Databricks docs (fetched Dec 5, 2026). YAML schema-checked with Databricks CLI v1.30.0 bundle schema."
+   ]
+  }
+ ]
+}
