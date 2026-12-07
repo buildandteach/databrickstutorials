@@ -52,6 +52,8 @@ Daily lessons mapped to the August 2026 Databricks Certified Data Engineer Assoc
 | A19 | ABAC policies | [a19-abac-policies](lessons/associate-certification/a19-abac-policies/) | Video coming soon |
 | A20 Part 1 | Git folders | [a20-part1-git-folders](lessons/associate-certification/a20-part1-git-folders/) | https://youtu.be/f5sziM0pm7k |
 | A20 Part 2 | Declarative Automation Bundles and the Databricks CLI | [a20-part2-bundles-cli](lessons/associate-certification/a20-part2-bundles-cli/) | https://youtu.be/5NHHZaJNga4 |
+| A21 Part 1 | Monitoring Lakeflow Jobs and the Spark UI (skew, shuffle, spill) | [a21-part1-jobs-spark-ui](lessons/associate-certification/a21-part1-jobs-spark-ui/) | Video coming soon |
+| A21 Part 2 | Liquid Clustering, predictive optimization and common failures | [a21-part2-layout-failures](lessons/associate-certification/a21-part2-layout-failures/) | Video coming soon |
 
 ## Shorts
 

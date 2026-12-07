@@ -1,0 +1,61 @@
+{
+ "kind": "lesson",
+ "title": "A21 Part 1 Jobs + Spark UI cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A21 PART 1 \u00b7 SECTION 6 (10%) \u00b7 TROUBLESHOOTING, MONITORING, OPTIMIZATION",
+ "pages": [
+  {
+   "title": "A21 Part 1 \u00b7 Run history, job health, Spark UI",
+   "lede": [
+    "Objectives (S6): compare runs with historical baselines in the Lakeflow Jobs run history; monitor job health (statuses, directed acyclic graph (DAG) task graphs, run times, failure rates); find data skew, shuffling and disk spill in Spark UI stage metrics. Memory trick: When, where, why. Run history = when, task graph = where, stage metrics = why."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Run history: when did it get slow?",
+     "code": "Jobs & Pipelines > job > Runs tab > matrix view\n  one column per run, bar height = Run total duration\n  Tasks rows: hover a cell = duration + status\n  history kept 60 days (longer: system.lakeflow)\nJob settings: expected duration + Duration Warning",
+     "note": "Same job, same tasks: find the ONE task that broke from its own baseline (gold_daily_sales 5 to 18 min, fictional)."
+    },
+    {
+     "heading": "2. Job health: statuses, graph, breakdown",
+     "code": "Status from LEAF tasks (no downstream tasks)\n  Succeeded with failures = a task failed,\n    every leaf task succeeded\n  Failed = a leaf task failed\nRun: Graph (DAG) \u00b7 Timeline \u00b7 List \u00b7 hover Duration",
+     "note": "Duration = Queued, Waiting for resources, Library installation, Running. Failure rates: Runs tab (all jobs): Finished runs count (48 h), Top 5 error types."
+    },
+    {
+     "heading": "3. Spark UI order (classic compute only)",
+     "code": "task run > cluster > Spark UI\n  1 Jobs timeline: failed jobs, gaps, one long job\n  2 longest job > stages sorted by duration\n  3 Input \u00b7 Shuffle Read \u00b7 Shuffle Write \u00b7 tasks\n  4 stage page: skew or spill?\n  5 neither: input/output bound?",
+     "note": "Serverless (incl. Free Edition) has NO Spark UI: use the job run Timeline, query metrics, performance insights and the query profile."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a21-part1-jobs-spark-ui) \u00b7 Previous: A20 Part 2 (a20-part2-bundles-cli) \u00b7 Next: A21 Part 2 Liquid Clustering, predictive optimization and common failures"
+   ]
+  },
+  {
+   "title": "Skew, shuffle, spill, fixes, Free Edition",
+   "blocks": [
+    {
+     "heading": "4. Summary Metrics: read Max vs 75th pct",
+     "text": "Rows: Duration, Shuffle Read Size/Records, Shuffle Write Size/Records, Spill (Memory), Spill (Disk), Peak Execution Memory. Skew rule of thumb (docs): Max duration 50% or more above the 75th percentile. Fictional example: 6 s vs 11 min, Shuffle Read 30 MB vs 2.8 GB, Spill (Disk) 0 vs 4.1 GB = skew on one hot key (customer_id 1001)."
+    },
+    {
+     "heading": "5. Shuffle and spill",
+     "text": "Shuffle: moves rows between executors so one key lands in one partition (joins, group-bys); large numbers can be normal. Spill: Spark ran low on execution memory during shuffles, joins, sorts or aggregations and wrote data to disk; shown only if the stage spilled. Fix the skew and its spill goes too."
+    },
+    {
+     "heading": "6. Fixes, roughly in order",
+     "text": "Adaptive query execution (AQE, on by default) splits skewed partitions in sort merge and shuffle hash joins when a partition is bigger than 5x the median AND 256 MB (defaults); broadcast joins are never skew-optimized. Broadcast the small side (A12). Salt or pre-aggregate the hot key. Layout skew: Liquid Clustering (Part 2). Spill without skew: spark.sql.shuffle.partitions=auto, fewer rows/columns, more worker memory. More workers do NOT fix skew. Change one thing, re-measure against the baseline."
+    },
+    {
+     "heading": "7. Free Edition (serverless)",
+     "text": "Works per the docs (not run live): Runs tab + matrix view, Graph/Timeline/List, run breakdown, query metrics (rows read/written, queries per task), performance insights (DATA_SKEW, DATA_SPILL), query profile (Time spent, Memory peak, Rows, Top operators, Shuffle operator). Classic only: Spark UI, stage pages, Summary Metrics, executor pages. Max 5 concurrent job tasks. Unconfirmed: which insights appear for this query; system.lakeflow access."
+    },
+    {
+     "heading": "Exam-style questions + practice",
+     "text": "Opening: 75th pct 6 s, slowest task 11 min reading most shuffle data, double the workers? No: treat it as skew, fix the key (B). Serverless evidence: Timeline, query metrics, insights, query profile (B). Q1 middle task fails, leaves succeed = Succeeded with failures. Q2 8 s vs 9 min = skew. Q3 Spill (Memory)/(Disk) = ran low on execution memory, wrote to disk."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 6. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data and numbers. Nothing here was run on Databricks; behavior is from the Databricks docs (fetched Dec 7, 2026)."
+   ]
+  }
+ ]
+}

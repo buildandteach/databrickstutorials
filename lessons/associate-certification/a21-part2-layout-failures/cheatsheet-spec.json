@@ -1,0 +1,61 @@
+{
+ "kind": "lesson",
+ "title": "A21 Part 2 Layout + failures cheat sheet",
+ "subtitle": "ASSOCIATE EXAM PREP \u00b7 A21 PART 2 \u00b7 SECTION 6 (10%) \u00b7 TROUBLESHOOTING, MONITORING, OPTIMIZATION",
+ "pages": [
+  {
+   "title": "A21 Part 2 \u00b7 Liquid Clustering + predictive optimization",
+   "lede": [
+    "Objectives (S6): understand the features of Liquid Clustering and predictive optimization; diagnose cluster startup failures, library conflicts and out-of-memory (OOM) issues. Memory trick: Cluster, don't partition; let predictive optimization do the chores. Collect kills the driver, skew kills the executor."
+   ],
+   "blocks": [
+    {
+     "heading": "1. Liquid Clustering",
+     "code": "CREATE OR REPLACE TABLE gold.daily_sales\nCLUSTER BY (order_date, region)   -- after the name\nAS SELECT ...;\nALTER TABLE t CLUSTER BY (a, b);  OPTIMIZE t FULL;\nDESCRIBE DETAIL t;   -- clusteringColumns\nALTER TABLE t CLUSTER BY NONE;    -- no rewrite",
+     "note": "Replaces partitioning AND ZORDER (can't combine). Up to 4 keys = filter columns. Change keys without rewriting data; OPTIMIZE clusters incrementally; FULL after enabling or changing keys."
+    },
+    {
+     "heading": "2. CLUSTER BY AUTO",
+     "code": "CREATE OR REPLACE TABLE gold.daily_sales\nCLUSTER BY AUTO AS SELECT ...;\n-- needs: Unity Catalog managed table,\n--        Runtime 15.4 LTS+,\n--        predictive optimization enabled",
+     "note": "Databricks picks keys from query history. CREATE OR REPLACE without CLUSTER BY AUTO turns it off: keep the clause in the nightly statement."
+    },
+    {
+     "heading": "3. Predictive optimization",
+     "code": "OPTIMIZE  clusters + compacts (never ZORDER)\nVACUUM    unreferenced files, 7-day default\nANALYZE   statistics\nALTER SCHEMA gold ENABLE PREDICTIVE OPTIMIZATION;\nDESCRIBE TABLE EXTENDED t; -- Predictive Optimization",
+     "note": "UC MANAGED tables only (not external, not shared to you). Serverless jobs compute. On by default; inherits account > catalog > schema > table. Premium plan+. Turn off your own OPTIMIZE jobs."
+    }
+   ],
+   "disclaimer": [
+    "Files + PDF: github.com/buildandteach/databrickstutorials (a21-part2-layout-failures) \u00b7 Previous: A21 Part 1 (a21-part1-jobs-spark-ui) \u00b7 Last lesson of the free Associate series"
+   ]
+  },
+  {
+   "title": "Failures: startup, libraries, out of memory",
+   "blocks": [
+    {
+     "heading": "4. Match the failure to the phase",
+     "text": "Hover over the run's Duration: Waiting for resources = startup; Library installation = library; Running = the code (often out of memory)."
+    },
+    {
+     "heading": "5. Startup (classic: termination code)",
+     "text": "INIT_SCRIPT_FAILURE: cluster-scoped init script failed (remove it, restart, read its logs). GLOBAL_INIT_SCRIPT_FAILURE: admin's global script. SPARK_STARTUP_FAILURE: driver didn't start in time (drop custom Spark configs). Capacity / quota codes (AWS names; Azure and Google Cloud have equivalents): another instance type or zone, or a quota increase. Pools or a shared job cluster cut startup. Serverless: no init scripts or event logs; standard mode starts in about 4 to 6 min, performance-optimized faster."
+    },
+    {
+     "heading": "6. Library conflicts",
+     "text": "Signs: long Library installation, failed package on the Libraries page (Diagnose error), ImportError. Check the runtime's preinstalled version (release notes, System Environment), pin versions (%pip install simplejson==3.19.2), then dbutils.library.restartPython(). Upgrading core packages (IPython) can break the notebook. Serverless: %pip or the Environment side pane, Reset to defaults; no Maven, no JARs in notebooks."
+    },
+    {
+     "heading": "7. Out of memory: driver or executor?",
+     "text": "Driver: collect() or toPandas() on large data, heavy Python on the driver; the driver stops and restarts (KB: \"The spark driver has stopped unexpectedly and is restarting\"). Fix: aggregate in Spark, write with Spark, or a larger driver; more workers don't help. Executor: skew, too few shuffle partitions, large broadcasts, user-defined functions (UDFs); ExecutorLostFailure. Fix: skew (Part 1), shuffle partitions auto, drop broadcast hints, more memory per core (test: double it). Serverless: no memory settings; Python UDF sandbox 1 GiB."
+    },
+    {
+     "heading": "8. Free Edition + exam questions",
+     "text": "Expected to work (not run live): CLUSTER BY / AUTO, OPTIMIZE (FULL), DESCRIBE DETAIL, collect vs groupBy, %pip. Unconfirmed: predictive optimization on Free Edition (check DESCRIBE TABLE EXTENDED). Classic only: init scripts, event logs, cluster libraries, pools, sizing. Opening: CLUSTER BY (order_date, region), drop the ZORDER job (D). toPandas() driver restarts: aggregate in Spark first (B). Q1 up to 4 keys. Q2 old data not rewritten: OPTIMIZE FULL. Q3 external tables: no, managed only."
+    }
+   ],
+   "disclaimer": [
+    "Exam guide (Aug 2026), Section 6. Independent education, not affiliated with Databricks. No exam guarantee. Fictional data. Nothing here was run on Databricks; behavior is from the Databricks docs and Knowledge Base (fetched Dec 7, 2026)."
+   ]
+  }
+ ]
+}
